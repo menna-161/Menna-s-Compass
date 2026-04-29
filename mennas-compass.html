@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menna's Compass</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Tajawal:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5ECD7;
+    --cream-dark: #EDD9B8;
+    --maroon: #5C1010;
+    --maroon-light: #7A1A1A;
+    --maroon-soft: #8B2020;
+    --maroon-pale: #C4826820;
+    --text-dark: #2C1A0E;
+    --text-mid: #6B3D2E;
+    --text-light: #A07060;
+    --white: #FDFAF4;
+    --sidebar-w: 260px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-size: 14px;
+  }
+
+  /* ===== SIDEBAR ===== */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: var(--maroon);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .logo {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .logo h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--cream);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+  .logo span {
+    font-family: 'Tajawal', sans-serif;
+    color: rgba(245,236,215,0.55);
+    font-size: 11px;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* Date nav */
+  .date-nav {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .date-nav-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .date-nav-row label {
+    color: rgba(245,236,215,0.5);
+    font-size: 10px;
+    width: 36px;
+  }
+  .date-nav-row select {
+    flex: 1;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--cream);
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+  }
+  .date-nav-row select option { background: var(--maroon); }
+
+  /* Nav menu */
+  .nav-menu {
+    flex: 1;
+    padding: 12px 10px;
+    overflow-y: auto;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: rgba(245,236,215,0.65);
+    font-size: 13px;
+    margin-bottom: 2px;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: var(--cream); }
+  .nav-item.active { background: rgba(255,255,255,0.13); color: var(--cream); }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  /* ===== MAIN ===== */
+  #main {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--cream);
+    padding: 28px 32px;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--maroon);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .page-sub {
+    color: var(--text-light);
+    font-size: 12px;
+    margin-bottom: 24px;
+  }
+
+  /* ===== TRACKER ===== */
+  .tracker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .tracker-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--maroon);
+    font-weight: 500;
+  }
+  .month-nav { display: flex; gap: 6px; align-items: center; }
+  .month-nav button {
+    background: var(--maroon);
+    color: var(--cream);
+    border: none;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Excel table wrapper */
+  .tracker-table-wrap {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--cream-dark);
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .tracker-table-inner {
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+  .tracker-table {
+    border-collapse: collapse;
+    width: max-content;
+    min-width: 100%;
+    font-size: 11px;
+  }
+  /* Section header row */
+  .tracker-table .section-row td {
+    background: var(--maroon);
+    color: var(--cream);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 4px 10px;
+    letter-spacing: 0.5px;
+  }
+  /* Habit label col */
+  .tracker-table .habit-label {
+    position: sticky;
+    right: 0;
+    background: var(--white);
+    z-index: 2;
+    padding: 0 14px 0 10px;
+    white-space: nowrap;
+    color: var(--text-dark);
+    font-size: 11px;
+    border-left: 2px solid var(--cream-dark);
+    min-width: 140px;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  .tracker-table .habit-label.sunnah-label {
+    color: var(--text-light);
+    font-size: 10px;
+    padding-right: 22px;
+  }
+  .tracker-table .habit-label.section-label {
+    color: var(--maroon);
+    font-weight: 500;
+  }
+  /* Day header */
+  .tracker-table .day-th {
+    text-align: center;
+    padding: 6px 3px;
+    color: var(--text-light);
+    font-size: 10px;
+    font-weight: 500;
+    border-bottom: 2px solid var(--cream-dark);
+    border-left: 1px solid var(--cream-dark);
+    min-width: 26px;
+    background: var(--cream);
+    position: sticky;
+    top: 0;
+  }
+  .tracker-table .day-th.today-th {
+    color: var(--maroon);
+    font-weight: 700;
+    background: rgba(92,16,16,0.06);
+  }
+  .tracker-table .corner-th {
+    position: sticky;
+    right: 0;
+    top: 0;
+    background: var(--cream);
+    z-index: 3;
+    border-bottom: 2px solid var(--cream-dark);
+    border-left: 2px solid var(--cream-dark);
+    padding: 6px 10px;
+    font-size: 10px;
+    color: var(--text-light);
+    min-width: 140px;
+  }
+  /* Habit row */
+  .tracker-table .habit-row { }
+  .tracker-table .habit-row:hover .habit-label { background: rgba(245,236,215,0.7); }
+  .tracker-table .habit-row td { border-bottom: 1px solid var(--cream-dark); height: 30px; }
+  .tracker-table .habit-row.sunnah-row td { height: 24px; background: rgba(245,236,215,0.3); }
+
+  /* Checkbox cell */
+  .tracker-table .cb-cell {
+    text-align: center;
+    padding: 0;
+    border-left: 1px solid var(--cream-dark);
+    cursor: pointer;
+    transition: background 0.1s;
+    vertical-align: middle;
+  }
+  .tracker-table .cb-cell:hover { background: rgba(92,16,16,0.05); }
+  .tracker-table .cb-cell.future { opacity: 0.25; pointer-events: none; }
+  .tracker-table .cb-cell.today-col { background: rgba(92,16,16,0.04); }
+  .tracker-table .cb-cell.selected-col { background: rgba(92,16,16,0.07); }
+
+  /* Checkbox inside */
+  .cb-box {
+    width: 14px; height: 14px;
+    border: 1.5px solid #C4A882;
+    border-radius: 3px;
+    margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--white);
+    transition: all 0.12s;
+    font-size: 9px;
+    color: transparent;
+  }
+  .cb-cell.done .cb-box {
+    background: var(--maroon);
+    border-color: var(--maroon);
+    color: var(--cream);
+  }
+  .sunnah-row .cb-box {
+    width: 12px; height: 12px;
+    border-color: #D4B896;
+    border-radius: 2px;
+  }
+  .sunnah-row .cb-cell.done .cb-box {
+    background: rgba(92,16,16,0.5);
+    border-color: var(--maroon-soft);
+  }
+
+  /* Row count badge */
+  .row-count {
+    display: inline-block;
+    background: var(--cream-dark);
+    color: var(--text-mid);
+    font-size: 9px;
+    border-radius: 8px;
+    padding: 1px 5px;
+    margin-right: 6px;
+    font-weight: 500;
+  }
+  .row-count.full { background: var(--maroon); color: var(--cream); }
+
+  /* ===== DETAILS SECTION ===== */
+  .details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 0;
+  }
+  .detail-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--cream-dark);
+  }
+  .detail-card.full-width { grid-column: 1 / -1; }
+  .detail-card h4 {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--maroon);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid var(--cream-dark);
+    padding-bottom: 8px;
+  }
+  .detail-input {
+    width: 100%;
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    color: var(--text-dark);
+    outline: none;
+    margin-bottom: 6px;
+    resize: none;
+    transition: border-color 0.2s;
+  }
+  .detail-input:focus { border-color: var(--maroon-soft); }
+  .detail-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+    align-items: center;
+  }
+  .detail-row label {
+    color: var(--text-light);
+    font-size: 11px;
+    width: 60px;
+    flex-shrink: 0;
+  }
+  .detail-row input {
+    flex: 1;
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    color: var(--text-dark);
+    outline: none;
+  }
+  .detail-row input:focus { border-color: var(--maroon-soft); }
+  .save-btn {
+    background: var(--maroon);
+    color: var(--cream);
+    border: none;
+    padding: 7px 16px;
+    border-radius: 7px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 4px;
+    transition: background 0.2s;
+  }
+  .save-btn:hover { background: var(--maroon-light); }
+
+  /* Meal item */
+  .meal-item {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .meal-item input { flex: 1; }
+  .meal-item input.qty { width: 60px; flex: none; }
+
+  /* ===== GIRL CARE ===== */
+  .period-section { margin-bottom: 20px; }
+  .period-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--maroon);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .period-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .period-day {
+    text-align: center;
+    padding: 6px 4px;
+    border-radius: 6px;
+    font-size: 10px;
+    cursor: pointer;
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    transition: all 0.15s;
+  }
+  .period-day:hover { border-color: var(--maroon-soft); }
+  .period-day.period-on { background: var(--maroon); color: var(--cream); border-color: var(--maroon); }
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--white);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    border: 1px solid var(--cream-dark);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .checklist-item:hover { border-color: var(--maroon-soft); }
+  .checklist-item.checked { border-color: var(--maroon); background: rgba(92,16,16,0.05); }
+  .check-box {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--cream-dark);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    font-size: 10px;
+    color: transparent;
+  }
+  .checklist-item.checked .check-box {
+    background: var(--maroon);
+    border-color: var(--maroon);
+    color: var(--cream);
+  }
+  .check-label { font-size: 13px; color: var(--text-dark); }
+  .checklist-item.checked .check-label { color: var(--text-light); }
+
+  /* ===== JOAZ ===== */
+  .joaz-header {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .joaz-tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid var(--cream-dark);
+    background: var(--white);
+    color: var(--text-mid);
+    transition: all 0.2s;
+  }
+  .joaz-tab.active { background: var(--maroon); color: var(--cream); border-color: var(--maroon); }
+  .goal-month { margin-bottom: 20px; }
+  .goal-month h3 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--maroon);
+    margin-bottom: 10px;
+  }
+  .goal-item {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    border: 1px solid var(--cream-dark);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .goal-check {
+    width: 16px; height: 16px;
+    border: 2px solid var(--cream-dark);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+    color: transparent;
+  }
+  .goal-check.done { background: var(--maroon); border-color: var(--maroon); color: var(--cream); }
+  .goal-text { font-size: 12px; flex: 1; color: var(--text-dark); }
+  .goal-add {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .goal-add input {
+    flex: 1;
+    background: var(--cream);
+    border: 1px solid var(--cream-dark);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    color: var(--text-dark);
+    outline: none;
+  }
+  .goal-add input:focus { border-color: var(--maroon-soft); }
+  .add-btn {
+    background: var(--maroon);
+    color: var(--cream);
+    border: none;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  /* Calendar */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-header { text-align: center; font-size: 10px; color: var(--text-light); padding: 4px; }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    position: relative;
+    transition: all 0.15s;
+  }
+  .cal-day:hover { background: var(--cream-dark); }
+  .cal-day.has-event { color: var(--maroon); font-weight: 700; }
+  .cal-day.has-event::after {
+    content: '';
+    position: absolute;
+    bottom: 3px; left: 50%;
+    transform: translateX(-50%);
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--maroon);
+  }
+  .cal-day.today-day { background: var(--maroon); color: var(--cream); }
+  .event-list { margin-top: 14px; }
+  .event-item {
+    background: var(--white);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    border-right: 3px solid var(--maroon);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .event-item .ev-title { font-size: 12px; color: var(--text-dark); }
+  .event-item .ev-date { font-size: 10px; color: var(--text-light); }
+  .event-del { background: none; border: none; color: var(--text-light); cursor: pointer; font-size: 14px; }
+
+  /* ===== DIARY ===== */
+  .diary-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .diary-tab {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid var(--cream-dark);
+    background: var(--white);
+    color: var(--text-mid);
+    transition: all 0.2s;
+  }
+  .diary-tab.active { background: var(--maroon); color: var(--cream); border-color: var(--maroon); }
+  .diary-entry {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid var(--cream-dark);
+    margin-bottom: 14px;
+  }
+  .diary-entry h4 {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-bottom: 10px;
+    font-family: 'Playfair Display', serif;
+  }
+  .diary-entry textarea {
+    width: 100%;
+    min-height: 140px;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    color: var(--text-dark);
+    line-height: 1.8;
+    resize: none;
+  }
+  .ideas-list { }
+  .idea-item {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border: 1px solid var(--cream-dark);
+    border-right: 3px solid var(--maroon);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .idea-num { color: var(--text-light); font-size: 10px; min-width: 18px; margin-top: 2px; }
+  .idea-text { font-size: 13px; color: var(--text-dark); flex: 1; }
+  .idea-del { background: none; border: none; color: var(--text-light); cursor: pointer; font-size: 14px; }
+
+  /* Day label */
+  .selected-day-label {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-bottom: 14px;
+    font-style: italic;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--cream-dark); border-radius: 10px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--maroon);
+    color: var(--cream);
+    padding: 9px 20px;
+    border-radius: 20px;
+    font-size: 12px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 9999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo">
+    <h1>Menna's Compass 🧭</h1>
+    <span>دليلك كل يوم</span>
+  </div>
+  <div class="date-nav">
+    <div class="date-nav-row">
+      <label>السنة</label>
+      <select id="sel-year"></select>
+    </div>
+    <div class="date-nav-row">
+      <label>الشهر</label>
+      <select id="sel-month">
+        <option value="0">يناير</option><option value="1">فبراير</option>
+        <option value="2">مارس</option><option value="3">أبريل</option>
+        <option value="4">مايو</option><option value="5">يونيو</option>
+        <option value="6">يوليو</option><option value="7">أغسطس</option>
+        <option value="8">سبتمبر</option><option value="9">أكتوبر</option>
+        <option value="10">نوفمبر</option><option value="11">ديسمبر</option>
+      </select>
+    </div>
+  </div>
+  <nav class="nav-menu">
+    <div class="nav-item active" data-section="tracker"><span class="icon">📅</span> التراكر</div>
+    <div class="nav-item" data-section="girlcare"><span class="icon">🌸</span> Girl Care</div>
+    <div class="nav-item" data-section="joaz"><span class="icon">🎯</span> جولز</div>
+    <div class="nav-item" data-section="diary"><span class="icon">📓</span> الديري</div>
+  </nav>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- TRACKER -->
+  <div id="section-tracker" class="section active">
+    <div class="page-title">التراكر الشهري</div>
+    <div class="page-sub" id="tracker-sub"></div>
+
+    <div class="tracker-table-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;">
+        <h3 id="grid-month-title" style="font-family:'Playfair Display',serif;font-size:16px;color:var(--maroon);font-weight:500;"></h3>
+        <div class="month-nav">
+          <button onclick="changeMonth(-1)">›</button>
+          <button onclick="changeMonth(1)">‹</button>
+        </div>
+      </div>
+      <div class="tracker-table-inner">
+        <table class="tracker-table" id="tracker-table"></table>
+      </div>
+    </div>
+
+    <div class="selected-day-label" id="sel-day-label"></div>
+
+    <div class="details-grid">
+      <!-- Quran -->
+      <div class="detail-card">
+        <h4>📖 تفاصيل القرآن</h4>
+        <div class="detail-row"><label>من سورة</label><input type="text" id="q-from" placeholder="البقرة"></div>
+        <div class="detail-row"><label>إلى سورة</label><input type="text" id="q-to" placeholder="البقرة"></div>
+        <div class="detail-row"><label>عدد الصفحات</label><input type="number" id="q-pages" placeholder="0" min="0"></div>
+        <button class="save-btn" onclick="saveDetail('quran')">حفظ</button>
+      </div>
+
+      <!-- Reading -->
+      <div class="detail-card">
+        <h4>📚 تفاصيل القراءة</h4>
+        <div class="detail-row"><label>الكتاب</label><input type="text" id="r-book" placeholder="اسم الكتاب"></div>
+        <div class="detail-row"><label>الصفحات</label><input type="text" id="r-pages" placeholder="مثلاً 20-35"></div>
+        <textarea class="detail-input" id="r-notes" rows="2" placeholder="ملاحظات عن القراءة..."></textarea>
+        <button class="save-btn" onclick="saveDetail('reading')">حفظ</button>
+      </div>
+
+      <!-- Sports -->
+      <div class="detail-card">
+        <h4>💪 تفاصيل الرياضة</h4>
+        <div class="detail-row"><label>النوع</label><input type="text" id="sp-type" placeholder="جيم / كارديو / هوم"></div>
+        <div class="detail-row"><label>المدة</label><input type="text" id="sp-dur" placeholder="45 دقيقة"></div>
+        <div class="detail-row"><label>الوزن</label><input type="text" id="sp-weight" placeholder="كجم"></div>
+        <textarea class="detail-input" id="sp-notes" rows="2" placeholder="تمارين اليوم..."></textarea>
+        <button class="save-btn" onclick="saveDetail('sports')">حفظ</button>
+      </div>
+
+      <!-- Meals -->
+      <div class="detail-card">
+        <h4>🍽️ تفاصيل الوجبات</h4>
+        <div id="meals-list">
+          <div class="meal-item">
+            <input type="text" placeholder="الفطار" class="detail-input" style="margin:0">
+            <input type="text" class="detail-input qty" style="margin:0" placeholder="الكمية">
+          </div>
+          <div class="meal-item">
+            <input type="text" placeholder="الغدا" class="detail-input" style="margin:0">
+            <input type="text" class="detail-input qty" style="margin:0" placeholder="الكمية">
+          </div>
+          <div class="meal-item">
+            <input type="text" placeholder="العشا" class="detail-input" style="margin:0">
+            <input type="text" class="detail-input qty" style="margin:0" placeholder="الكمية">
+          </div>
+        </div>
+        <div class="detail-row" style="margin-top:6px"><label>الماية</label><input type="text" id="water-ml" placeholder="2000 مل"></div>
+        <button class="save-btn" onclick="saveDetail('meals')">حفظ</button>
+      </div>
+
+      <!-- Work -->
+      <div class="detail-card">
+        <h4>💼 تفاصيل الشغل</h4>
+        <textarea class="detail-input" id="work-notes" rows="4" placeholder="إيه اللي عملتيه النهارده في الشغل..."></textarea>
+        <div class="detail-row"><label>ساعات</label><input type="number" id="work-hours" placeholder="0" min="0" max="24"></div>
+        <button class="save-btn" onclick="saveDetail('work')">حفظ</button>
+      </div>
+
+      <!-- Study -->
+      <div class="detail-card">
+        <h4>🎓 تفاصيل المذاكرة</h4>
+        <div class="detail-row"><label>الموضوع</label><input type="text" id="study-topic" placeholder="SEO / Content..."></div>
+        <div class="detail-row"><label>المصدر</label><input type="text" id="study-src" placeholder="كورس / كتاب / يوتيوب"></div>
+        <textarea class="detail-input" id="study-notes" rows="3" placeholder="ملاحظات..."></textarea>
+        <button class="save-btn" onclick="saveDetail('study')">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIRL CARE -->
+  <div id="section-girlcare" class="section">
+    <div class="page-title">Girl Care 🌸</div>
+    <div class="page-sub" id="girlcare-sub"></div>
+
+    <div class="period-section">
+      <h3>🩸 تتبع الدورة</h3>
+      <div class="month-grid-wrap">
+        <div class="month-header">
+          <h3 id="period-month-title"></h3>
+        </div>
+        <div id="period-grid" class="period-grid"></div>
+        <div id="period-days-count" style="font-size:11px; color:var(--text-light); margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:15px;color:var(--maroon);margin-bottom:12px;font-weight:500;">✨ روتين العناية اليومي</h3>
+      <div id="skincare-list">
+        <div class="checklist-item" data-key="cleanser" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <span class="check-label">غسول الوجه</span>
+        </div>
+        <div class="checklist-item" data-key="teeth" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <span class="check-label">تنظيف الأسنان</span>
+        </div>
+        <div class="checklist-item" data-key="moisturizer" onclick="toggleCheck(this)">
+          <div class="check-box">✓</div>
+          <span class="check-label">مرطب</span>
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <h4 style="font-size:12px;color:var(--maroon);margin-bottom:8px;font-weight:500;">إضافات اليوم</h4>
+        <textarea class="detail-input" id="skincare-notes" rows="3" placeholder="ماسك / سيروم / أي حاجة تانية..."></textarea>
+        <button class="save-btn" onclick="saveSkincare()">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOAZ -->
+  <div id="section-joaz" class="section">
+    <div class="page-title">جولز 🎯</div>
+    <div class="joaz-header">
+      <div class="joaz-tab active" onclick="switchJoazTab('goals', this)">الأهداف</div>
+      <div class="joaz-tab" onclick="switchJoazTab('tasks', this)">مهام اليوم</div>
+      <div class="joaz-tab" onclick="switchJoazTab('calendar', this)">المواعيد</div>
+    </div>
+
+    <!-- Goals -->
+    <div id="joaz-goals">
+      <div class="goal-month">
+        <h3>🎯 أهداف الشهر</h3>
+        <div id="monthly-goals-list"></div>
+        <div class="goal-add">
+          <input type="text" id="new-monthly-goal" placeholder="أضيفي هدف للشهر...">
+          <button class="add-btn" onclick="addGoal('monthly')">+</button>
+        </div>
+      </div>
+      <div class="goal-month" style="margin-top:20px;">
+        <h3>📅 أهداف الأسبوع</h3>
+        <div id="weekly-goals-list"></div>
+        <div class="goal-add">
+          <input type="text" id="new-weekly-goal" placeholder="أضيفي هدف للأسبوع...">
+          <button class="add-btn" onclick="addGoal('weekly')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks -->
+    <div id="joaz-tasks" style="display:none;">
+      <h3 style="font-size:13px;color:var(--maroon);margin-bottom:12px;font-weight:500;">✅ مهام اليوم</h3>
+      <div id="tasks-list"></div>
+      <div class="goal-add">
+        <input type="text" id="new-task" placeholder="مهمة جديدة...">
+        <button class="add-btn" onclick="addTask()">+</button>
+      </div>
+    </div>
+
+    <!-- Calendar -->
+    <div id="joaz-calendar" style="display:none;">
+      <div class="month-grid-wrap">
+        <div class="month-header">
+          <h3 id="cal-month-title"></h3>
+        </div>
+        <div class="calendar-grid" id="cal-header-days">
+          <div class="cal-header">أح</div><div class="cal-header">إث</div>
+          <div class="cal-header">ث</div><div class="cal-header">أر</div>
+          <div class="cal-header">خ</div><div class="cal-header">ج</div>
+          <div class="cal-header">س</div>
+        </div>
+        <div class="calendar-grid" id="cal-grid"></div>
+      </div>
+      <div class="event-list">
+        <h4 style="font-size:12px;color:var(--maroon);margin-bottom:10px;font-weight:500;">المواعيد</h4>
+        <div id="events-list"></div>
+        <div class="goal-add" style="margin-top:10px;">
+          <input type="text" id="new-event-title" placeholder="عنوان الموعد">
+          <input type="date" id="new-event-date" style="background:var(--cream);border:1px solid var(--cream-dark);border-radius:7px;padding:8px;font-family:'Tajawal';font-size:12px;outline:none;color:var(--text-dark);">
+          <button class="add-btn" onclick="addEvent()">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIARY -->
+  <div id="section-diary" class="section">
+    <div class="page-title">الديري 📓</div>
+    <div class="diary-tabs">
+      <div class="diary-tab active" onclick="switchDiaryTab('journal', this)">يومياتي</div>
+      <div class="diary-tab" onclick="switchDiaryTab('ideas', this)">الأفكار</div>
+    </div>
+
+    <div id="diary-journal">
+      <div class="diary-entry">
+        <h4 id="diary-date-label"></h4>
+        <textarea id="diary-text" placeholder="اكتبي أي حاجة في دماغك... يومك كان إزاي؟ إيه اللي حصل؟"></textarea>
+      </div>
+      <button class="save-btn" onclick="saveDiary()">حفظ اليوميات</button>
+    </div>
+
+    <div id="diary-ideas" style="display:none;">
+      <div class="goal-add" style="margin-bottom:14px;">
+        <input type="text" id="new-idea" placeholder="أي فكرة تيجي في دماغك...">
+        <button class="add-btn" onclick="addIdea()">+</button>
+      </div>
+      <div id="ideas-list" class="ideas-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS_AR = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+let curYear = new Date().getFullYear();
+let curMonth = new Date().getMonth();
+let selDay = new Date().getDate();
+
+function getKey(y,m) { return `${y}-${String(m+1).padStart(2,'0')}`; }
+function getDayKey(y,m,d) { return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+
+function load(k, def) {
+  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; }
+}
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  initYearSel();
+  document.getElementById('sel-year').value = curYear;
+  document.getElementById('sel-month').value = curMonth;
+  document.getElementById('sel-year').addEventListener('change', e => { curYear = +e.target.value; renderTracker(); });
+  document.getElementById('sel-month').addEventListener('change', e => { curMonth = +e.target.value; renderTracker(); });
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+      el.classList.add('active');
+      const s = el.dataset.section;
+      document.getElementById('section-'+s).classList.add('active');
+      if(s==='tracker') renderTracker();
+      if(s==='girlcare') renderGirlCare();
+      if(s==='joaz') renderJoaz();
+      if(s==='diary') renderDiary();
+    });
+  });
+  renderTracker();
+  renderGirlCare();
+  renderJoaz();
+  renderDiary();
+});
+
+function initYearSel() {
+  const sel = document.getElementById('sel-year');
+  for(let y = 2020; y <= 2050; y++) {
+    const o = document.createElement('option');
+    o.value = y; o.textContent = y;
+    sel.appendChild(o);
+  }
+}
+
+function changeMonth(dir) {
+  curMonth += dir;
+  if(curMonth < 0) { curMonth = 11; curYear--; }
+  if(curMonth > 11) { curMonth = 0; curYear++; }
+  document.getElementById('sel-year').value = curYear;
+  document.getElementById('sel-month').value = curMonth;
+  renderTracker();
+}
+
+// ===== TRACKER =====
+function renderTracker() {
+  const daysInMonth = new Date(curYear, curMonth+1, 0).getDate();
+  const today = new Date();
+  const isCurrentMonth = today.getFullYear()===curYear && today.getMonth()===curMonth;
+  const todayD = today.getDate();
+
+  document.getElementById('grid-month-title').textContent = `${MONTHS_AR[curMonth]} ${curYear}`;
+  document.getElementById('tracker-sub').textContent = `اضغطي على أي خلية لتسجيل الإنجاز`;
+
+  const monthData = load('tracker_'+getKey(curYear,curMonth), {});
+  const table = document.getElementById('tracker-table');
+  table.innerHTML = '';
+
+  // Header row
+  const thead = table.createTHead();
+  const headerRow = thead.insertRow();
+  const cornerTh = document.createElement('th');
+  cornerTh.className = 'corner-th';
+  cornerTh.textContent = 'العادة / اليوم';
+  headerRow.appendChild(cornerTh);
+
+  for(let d=1; d<=daysInMonth; d++) {
+    const th = document.createElement('th');
+    th.className = 'day-th' + (isCurrentMonth && d===todayD ? ' today-th' : '');
+    const dow = new Date(curYear, curMonth, d).getDay();
+    const dayLetters = ['أح','إث','ث','أر','خ','ج','س'];
+    th.innerHTML = `<div>${d}</div><div style="font-size:8px;opacity:0.6">${dayLetters[dow]}</div>`;
+    headerRow.appendChild(th);
+  }
+
+  // Body
+  const tbody = table.createTBody();
+
+  const SECTIONS = [
+    {
+      title: '🕌 الصلوات والسنن',
+      rows: [
+        { key:'fajr', label:'الفجر', type:'prayer' },
+        { key:'fajr_s', label:'سنة الفجر', type:'sunnah' },
+        { key:'dhuhr', label:'الظهر', type:'prayer' },
+        { key:'dhuhr_s', label:'سنة الظهر', type:'sunnah' },
+        { key:'asr', label:'العصر', type:'prayer' },
+        { key:'maghrib', label:'المغرب', type:'prayer' },
+        { key:'maghrib_s', label:'سنة المغرب', type:'sunnah' },
+        { key:'isha', label:'العشاء', type:'prayer' },
+        { key:'isha_s', label:'سنة العشاء', type:'sunnah' },
+      ]
+    },
+    {
+      title: '📿 الأذكار',
+      rows: [
+        { key:'morning_azkar', label:'أذكار الصباح', type:'azkar' },
+        { key:'evening_azkar', label:'أذكار المساء', type:'azkar' },
+        { key:'sleep_azkar', label:'أذكار النوم', type:'azkar' },
+      ]
+    },
+    {
+      title: '🌟 العادات اليومية',
+      rows: [
+        { key:'quran', label:'قراءة القرآن', type:'habit' },
+        { key:'reading', label:'القراءة', type:'habit' },
+        { key:'sports', label:'الرياضة', type:'habit' },
+        { key:'work', label:'الشغل', type:'habit' },
+        { key:'study', label:'المذاكرة', type:'habit' },
+        { key:'house', label:'شغل البيت', type:'habit' },
+      ]
+    }
+  ];
+
+  SECTIONS.forEach(section => {
+    // Section header row
+    const secRow = tbody.insertRow();
+    secRow.className = 'section-row';
+    const secTd = document.createElement('td');
+    secTd.colSpan = daysInMonth + 1;
+    secTd.textContent = section.title;
+    secRow.appendChild(secTd);
+
+    section.rows.forEach(row => {
+      const tr = tbody.insertRow();
+      tr.className = 'habit-row' + (row.type==='sunnah' ? ' sunnah-row' : '');
+
+      // Label cell with count badge
+      const labelTd = document.createElement('td');
+      labelTd.className = 'habit-label' +
+        (row.type==='sunnah' ? ' sunnah-label' : '') +
+        (row.type==='prayer' ? ' section-label' : '');
+
+      const doneCount = Object.values(monthData).filter(d => d && d[row.key]).length;
+      const badge = doneCount > 0
+        ? `<span class="row-count ${doneCount===daysInMonth?'full':''}">${doneCount}</span>`
+        : '';
+      labelTd.innerHTML = badge + row.label;
+      tr.appendChild(labelTd);
+
+      // Day cells
+      for(let d=1; d<=daysInMonth; d++) {
+        const td = document.createElement('td');
+        const isFuture = isCurrentMonth && d > todayD;
+        const isToday = isCurrentMonth && d===todayD;
+        const isSelected = d===selDay;
+        const isDone = monthData[d] && monthData[d][row.key];
+
+        td.className = 'cb-cell' +
+          (isFuture ? ' future' : '') +
+          (isToday ? ' today-col' : '') +
+          (isSelected ? ' selected-col' : '') +
+          (isDone ? ' done' : '');
+
+        td.innerHTML = `<div class="cb-box">${isDone ? '✓' : ''}</div>`;
+
+        if(!isFuture) {
+          td.addEventListener('click', () => {
+            selDay = d;
+            const mData = load('tracker_'+getKey(curYear,curMonth), {});
+            if(!mData[d]) mData[d] = {};
+            mData[d][row.key] = !mData[d][row.key];
+            save('tracker_'+getKey(curYear,curMonth), mData);
+            renderTracker();
+            loadDayDetails();
+          });
+        }
+        tr.appendChild(td);
+      }
+    });
+  });
+
+  updateSelDayLabel();
+  loadDayDetails();
+}
+
+function updateSelDayLabel() {
+  const dow = new Date(curYear, curMonth, selDay).getDay();
+  document.getElementById('sel-day-label').textContent =
+    `تفاصيل ${DAYS_AR[dow]} ${selDay} ${MONTHS_AR[curMonth]} ${curYear}`;
+}
+
+function loadDayDetails() {
+  const key = getDayKey(curYear, curMonth, selDay);
+  const d = load('details_'+key, {});
+  // Quran
+  if(document.getElementById('q-from')) {
+    document.getElementById('q-from').value = d.q_from||'';
+    document.getElementById('q-to').value = d.q_to||'';
+    document.getElementById('q-pages').value = d.q_pages||'';
+  }
+  // Reading
+  document.getElementById('r-book').value = d.r_book||'';
+  document.getElementById('r-pages').value = d.r_pages||'';
+  document.getElementById('r-notes').value = d.r_notes||'';
+  // Sports
+  document.getElementById('sp-type').value = d.sp_type||'';
+  document.getElementById('sp-dur').value = d.sp_dur||'';
+  document.getElementById('sp-weight').value = d.sp_weight||'';
+  document.getElementById('sp-notes').value = d.sp_notes||'';
+  // Work
+  document.getElementById('work-notes').value = d.work_notes||'';
+  document.getElementById('work-hours').value = d.work_hours||'';
+  // Study
+  document.getElementById('study-topic').value = d.study_topic||'';
+  document.getElementById('study-src').value = d.study_src||'';
+  document.getElementById('study-notes').value = d.study_notes||'';
+  // Water
+  document.getElementById('water-ml').value = d.water_ml||'';
+  // Meals
+  const meals = d.meals || [{n:'',q:''},{n:'',q:''},{n:'',q:''}];
+  const mealItems = document.querySelectorAll('#meals-list .meal-item');
+  mealItems.forEach((item, i) => {
+    if(meals[i]) {
+      item.querySelectorAll('input')[0].value = meals[i].n||'';
+      item.querySelectorAll('input')[1].value = meals[i].q||'';
+    }
+  });
+}
+
+function saveDetail(type) {
+  const key = getDayKey(curYear, curMonth, selDay);
+  const d = load('details_'+key, {});
+  if(type==='quran') {
+    d.q_from = document.getElementById('q-from').value;
+    d.q_to = document.getElementById('q-to').value;
+    d.q_pages = document.getElementById('q-pages').value;
+  } else if(type==='reading') {
+    d.r_book = document.getElementById('r-book').value;
+    d.r_pages = document.getElementById('r-pages').value;
+    d.r_notes = document.getElementById('r-notes').value;
+  } else if(type==='sports') {
+    d.sp_type = document.getElementById('sp-type').value;
+    d.sp_dur = document.getElementById('sp-dur').value;
+    d.sp_weight = document.getElementById('sp-weight').value;
+    d.sp_notes = document.getElementById('sp-notes').value;
+  } else if(type==='work') {
+    d.work_notes = document.getElementById('work-notes').value;
+    d.work_hours = document.getElementById('work-hours').value;
+  } else if(type==='study') {
+    d.study_topic = document.getElementById('study-topic').value;
+    d.study_src = document.getElementById('study-src').value;
+    d.study_notes = document.getElementById('study-notes').value;
+  } else if(type==='meals') {
+    const mealItems = document.querySelectorAll('#meals-list .meal-item');
+    d.meals = Array.from(mealItems).map(item => ({
+      n: item.querySelectorAll('input')[0].value,
+      q: item.querySelectorAll('input')[1].value
+    }));
+    d.water_ml = document.getElementById('water-ml').value;
+  }
+  save('details_'+key, d);
+  showToast('تم الحفظ ✓');
+}
+
+// ===== GIRL CARE =====
+function renderGirlCare() {
+  const today = new Date();
+  document.getElementById('girlcare-sub').textContent = `${MONTHS_AR[today.getMonth()]} ${today.getFullYear()}`;
+
+  const y = today.getFullYear(), m = today.getMonth();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  document.getElementById('period-month-title').textContent = `${MONTHS_AR[m]} ${y}`;
+
+  const periodData = load('period_'+getKey(y,m), {});
+  const grid = document.getElementById('period-grid');
+  grid.innerHTML = '';
+
+  for(let d=1; d<=daysInMonth; d++) {
+    const el = document.createElement('div');
+    el.className = 'period-day' + (periodData[d] ? ' period-on' : '');
+    el.innerHTML = `<div style="font-weight:500">${d}</div>`;
+    el.addEventListener('click', () => {
+      const pd = load('period_'+getKey(y,m), {});
+      pd[d] = !pd[d];
+      save('period_'+getKey(y,m), pd);
+      renderGirlCare();
+    });
+    grid.appendChild(el);
+  }
+
+  const count = Object.values(periodData).filter(Boolean).length;
+  document.getElementById('period-days-count').textContent = count > 0 ? `عدد أيام الدورة: ${count} يوم` : '';
+
+  // Load skincare
+  const scKey = getDayKey(today.getFullYear(), today.getMonth(), today.getDate());
+  const sc = load('skincare_'+scKey, {});
+  document.querySelectorAll('#skincare-list .checklist-item').forEach(item => {
+    const k = item.dataset.key;
+    if(sc[k]) item.classList.add('checked'); else item.classList.remove('checked');
+  });
+  document.getElementById('skincare-notes').value = sc.notes||'';
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  saveSkincare();
+}
+
+function saveSkincare() {
+  const today = new Date();
+  const scKey = getDayKey(today.getFullYear(), today.getMonth(), today.getDate());
+  const sc = {};
+  document.querySelectorAll('#skincare-list .checklist-item').forEach(item => {
+    sc[item.dataset.key] = item.classList.contains('checked');
+  });
+  sc.notes = document.getElementById('skincare-notes').value;
+  save('skincare_'+scKey, sc);
+  showToast('تم الحفظ ✓');
+}
+
+// ===== JOAZ =====
+function renderJoaz() {
+  renderGoals();
+  renderTasks();
+  renderCalendar();
+}
+
+function switchJoazTab(tab, el) {
+  document.querySelectorAll('.joaz-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('joaz-goals').style.display = tab==='goals' ? 'block' : 'none';
+  document.getElementById('joaz-tasks').style.display = tab==='tasks' ? 'block' : 'none';
+  document.getElementById('joaz-calendar').style.display = tab==='calendar' ? 'block' : 'none';
+}
+
+function renderGoals() {
+  const mk = 'goals_monthly_'+getKey(curYear, curMonth);
+  const wk = 'goals_weekly_'+getKey(curYear, curMonth);
+  renderGoalList(load(mk,[]), 'monthly-goals-list', mk);
+  renderGoalList(load(wk,[]), 'weekly-goals-list', wk);
+}
+
+function renderGoalList(goals, containerId, storeKey) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  goals.forEach((g, i) => {
+    const item = document.createElement('div');
+    item.className = 'goal-item';
+    item.innerHTML = `
+      <div class="goal-check ${g.done?'done':''}" onclick="toggleGoal('${storeKey}',${i})">${g.done?'✓':''}</div>
+      <div class="goal-text" style="${g.done?'text-decoration:line-through;color:var(--text-light)':''}">${g.text}</div>
+      <button onclick="deleteGoal('${storeKey}',${i})" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:14px;">×</button>
+    `;
+    el.appendChild(item);
+  });
+}
+
+function addGoal(type) {
+  const k = type==='monthly'
+    ? 'goals_monthly_'+getKey(curYear,curMonth)
+    : 'goals_weekly_'+getKey(curYear,curMonth);
+  const inp = document.getElementById('new-'+type+'-goal');
+  if(!inp.value.trim()) return;
+  const goals = load(k,[]);
+  goals.push({text:inp.value.trim(), done:false});
+  save(k, goals);
+  inp.value = '';
+  renderGoals();
+}
+
+function toggleGoal(k, i) {
+  const goals = load(k,[]);
+  goals[i].done = !goals[i].done;
+  save(k, goals);
+  renderGoals();
+}
+
+function deleteGoal(k, i) {
+  const goals = load(k,[]);
+  goals.splice(i,1);
+  save(k, goals);
+  renderGoals();
+}
+
+function renderTasks() {
+  const key = getDayKey(curYear, curMonth, selDay);
+  const tasks = load('tasks_'+key, []);
+  const el = document.getElementById('tasks-list');
+  el.innerHTML = '';
+  tasks.forEach((t,i) => {
+    const item = document.createElement('div');
+    item.className = 'goal-item';
+    item.innerHTML = `
+      <div class="goal-check ${t.done?'done':''}" onclick="toggleTask(${i})">${t.done?'✓':''}</div>
+      <div class="goal-text" style="${t.done?'text-decoration:line-through;color:var(--text-light)':''}">${t.text}</div>
+      <button onclick="deleteTask(${i})" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:14px;">×</button>
+    `;
+    el.appendChild(item);
+  });
+}
+
+function addTask() {
+  const inp = document.getElementById('new-task');
+  if(!inp.value.trim()) return;
+  const key = getDayKey(curYear, curMonth, selDay);
+  const tasks = load('tasks_'+key,[]);
+  tasks.push({text:inp.value.trim(), done:false});
+  save('tasks_'+key, tasks);
+  inp.value='';
+  renderTasks();
+}
+
+function toggleTask(i) {
+  const key = getDayKey(curYear, curMonth, selDay);
+  const tasks = load('tasks_'+key,[]);
+  tasks[i].done = !tasks[i].done;
+  save('tasks_'+key, tasks);
+  renderTasks();
+}
+
+function deleteTask(i) {
+  const key = getDayKey(curYear, curMonth, selDay);
+  const tasks = load('tasks_'+key,[]);
+  tasks.splice(i,1);
+  save('tasks_'+key, tasks);
+  renderTasks();
+}
+
+function renderCalendar() {
+  const today = new Date();
+  const y = today.getFullYear(), m = today.getMonth();
+  document.getElementById('cal-month-title').textContent = `${MONTHS_AR[m]} ${y}`;
+
+  const firstDay = new Date(y,m,1).getDay();
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  const events = load('events',[]);
+
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  for(let i=0; i<firstDay; i++) {
+    grid.appendChild(document.createElement('div'));
+  }
+
+  for(let d=1; d<=daysInMonth; d++) {
+    const dateStr = getDayKey(y,m,d);
+    const hasEvent = events.some(e => e.date===dateStr);
+    const el = document.createElement('div');
+    el.className = 'cal-day' +
+      (hasEvent?' has-event':'') +
+      (d===today.getDate()?' today-day':'');
+    el.textContent = d;
+    grid.appendChild(el);
+  }
+
+  const evList = document.getElementById('events-list');
+  evList.innerHTML = '';
+  const sorted = [...events].sort((a,b)=>a.date.localeCompare(b.date));
+  sorted.forEach((ev,i) => {
+    const el = document.createElement('div');
+    el.className = 'event-item';
+    const parts = ev.date.split('-');
+    const displayDate = `${+parts[2]} ${MONTHS_AR[+parts[1]-1]} ${parts[0]}`;
+    el.innerHTML = `
+      <div>
+        <div class="ev-title">${ev.title}</div>
+        <div class="ev-date">${displayDate}</div>
+      </div>
+      <button class="event-del" onclick="deleteEvent(${i})">×</button>
+    `;
+    evList.appendChild(el);
+  });
+}
+
+function addEvent() {
+  const title = document.getElementById('new-event-title').value.trim();
+  const date = document.getElementById('new-event-date').value;
+  if(!title || !date) return;
+  const events = load('events',[]);
+  events.push({title, date});
+  save('events', events);
+  document.getElementById('new-event-title').value='';
+  document.getElementById('new-event-date').value='';
+  renderCalendar();
+  showToast('تم إضافة الموعد ✓');
+}
+
+function deleteEvent(i) {
+  const events = load('events',[]);
+  events.splice(i,1);
+  save('events',events);
+  renderCalendar();
+}
+
+// ===== DIARY =====
+function renderDiary() {
+  const today = new Date();
+  const key = getDayKey(today.getFullYear(), today.getMonth(), today.getDate());
+  const dow = today.getDay();
+  document.getElementById('diary-date-label').textContent =
+    `${DAYS_AR[dow]}، ${today.getDate()} ${MONTHS_AR[today.getMonth()]} ${today.getFullYear()}`;
+
+  const d = load('diary_'+key, {});
+  document.getElementById('diary-text').value = d.text||'';
+  renderIdeas();
+}
+
+function switchDiaryTab(tab, el) {
+  document.querySelectorAll('.diary-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('diary-journal').style.display = tab==='journal' ? 'block' : 'none';
+  document.getElementById('diary-ideas').style.display = tab==='ideas' ? 'block' : 'none';
+}
+
+function saveDiary() {
+  const today = new Date();
+  const key = getDayKey(today.getFullYear(), today.getMonth(), today.getDate());
+  save('diary_'+key, { text: document.getElementById('diary-text').value });
+  showToast('تم حفظ اليوميات ✓');
+}
+
+function renderIdeas() {
+  const ideas = load('ideas',[]);
+  const el = document.getElementById('ideas-list');
+  el.innerHTML = '';
+  ideas.forEach((idea,i) => {
+    const item = document.createElement('div');
+    item.className = 'idea-item';
+    item.innerHTML = `
+      <div class="idea-num">#${i+1}</div>
+      <div class="idea-text">${idea}</div>
+      <button class="idea-del" onclick="deleteIdea(${i})">×</button>
+    `;
+    el.appendChild(item);
+  });
+}
+
+function addIdea() {
+  const inp = document.getElementById('new-idea');
+  if(!inp.value.trim()) return;
+  const ideas = load('ideas',[]);
+  ideas.unshift(inp.value.trim());
+  save('ideas',ideas);
+  inp.value='';
+  renderIdeas();
+}
+
+function deleteIdea(i) {
+  const ideas = load('ideas',[]);
+  ideas.splice(i,1);
+  save('ideas',ideas);
+  renderIdeas();
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+</body>
+</html>
